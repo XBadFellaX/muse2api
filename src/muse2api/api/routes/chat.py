@@ -344,7 +344,10 @@ async def _stream_events(stream: AsyncIterator[str], ctx: _StreamCtx,
         yield _sse({"error": {"message": "internal error", "type": "server_error"}})
     finally:
         ctx.cancel.set()
-        await stream.aclose()  # type: ignore[attr-defined]  # upstream stream is an async generator
+        try:
+            await stream.aclose()  # type: ignore[attr-defined]
+        except Exception:
+            log.warning("stream cleanup failed", exc_info=True)
     yield _sse("[DONE]")
 
 

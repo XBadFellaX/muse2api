@@ -1,3 +1,9 @@
+## Container image for this fork
+
+This fork of [www222fff/muse2api](https://github.com/www222fff/muse2api) publishes Linux amd64 images at `ghcr.io/xbadfellax/muse2api` after tests and an isolated Chromium startup check on main. Use `latest` or the full Git commit SHA. Upstream changes require a reviewed merge.
+
+The non-root browser keeps its sandbox by default. Set `MUSE2API_NO_SANDBOX=1` only in an isolated environment that cannot support Chromium user namespaces. This reduces browser isolation. Keep the debugging port private.
+
 <h1 align="center">muse2api</h1>
 
 <p align="center">

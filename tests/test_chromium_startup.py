@@ -180,6 +180,14 @@ def test_scan_processes_success_counts_chrome(monkeypatch):
     assert scan.chrome_count == 2
 
 
+def test_nonroot_sandbox_opt_out(tmp_path, monkeypatch):
+    monkeypatch.setattr(os, "geteuid", lambda: 1000, raising=False)
+    proc = ChromiumProcess("chrome", 9222, tmp_path / "profile")
+    for value in ("", "0", "true", "1"):
+        monkeypatch.setenv("MUSE2API_NO_SANDBOX", value)
+        assert ("--no-sandbox" in proc._chrome_args()) == (value == "1")
+
+
 def _failed_process(tmp_path, exit_code, scan, possible):
     proc = ChromiumProcess("chrome", 9222, tmp_path / "browser-profile",
                            data_dir=tmp_path)
@@ -205,7 +213,7 @@ def test_failure_message_exit_21_without_a_holder_prints_manual_steps(tmp_path):
     message = proc._failure_message(["chrome"])
     assert "no holder was identified" in message
     assert "3 chrome.exe" in message
-    assert "lsof -i :18610" in message  # POSIX steps on this platform
+    assert ("netstat -ano | findstr :18610" if os.name == "nt" else "lsof -i :18610") in message
     assert "browser-profile" in message
 
 
